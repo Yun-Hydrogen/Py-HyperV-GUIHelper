@@ -1,1 +1,5 @@
 /.venv
+/release
+/Nuitka-package.ps1
+/NuitkaGUI.exe
+/__pycache__

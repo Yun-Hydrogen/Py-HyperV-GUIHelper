@@ -4,9 +4,9 @@ import subprocess
 import qfluentwidgets
 import json
 from PyQt5.QtWidgets import QTableWidgetItem
-from PyQt5.QtCore import Qt
 
-class select_interfance(QWidget, Ui_select_interfance):
+
+class select_interface(QWidget, Ui_select_interfance):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.setupUi(self)
@@ -43,11 +43,11 @@ class select_interfance(QWidget, Ui_select_interfance):
             encoding='utf-8')
             
             if result.returncode == 0:
-                print("[INFO]Get-VM命令执行成功:")
-                print(result.stdout)
+                print(f"[INFO]Get-VM命令执行成功:\n{result.stdout}")
                 # 处理返回的数据
                 self.populate_vm_table(result.stdout)
             else:
+                print(f"[WARNING]Get-VM命令执行失败:\n{result.stderr}")
                 w = qfluentwidgets.MessageBox("发生了错误ヽ(*。>Д<)o゜",f"Get-VM命令执行失败，原因如下：\n{result.stderr}\n请检查您的Hyper-V功能是否已启用，以及您是否具有足够的权限。",self.window())
                 w.yesButton.setText("尝试以sudo执行(需要Windows开启该功能)")
                 w.cancelButton.setText("取消")
@@ -59,6 +59,7 @@ class select_interfance(QWidget, Ui_select_interfance):
                     pass
          # 其它异常
         except Exception as e:
+                print(f"[WARNING]Get-VM命令执行失败:\n{e}")
                 w = qfluentwidgets.MessageBox("发生了错误ヽ(*。>Д<)o゜",f"Get-VM命令执行失败，原因如下：\n{e}\n请检查您的Hyper-V功能是否已启用，以及您是否具有足够的权限。",self.window())
                 w.yesButton.setText("尝试以sudo执行(需要Windows开启该功能)")
                 w.cancelButton.setText("取消")
@@ -84,26 +85,26 @@ class select_interfance(QWidget, Ui_select_interfance):
             
             
             if result.returncode == 0:# sudo执行成功
-                print("[INFO]使用sudo执行Get-VM命令成功:")
-                print(result.stdout)
+                print(f"[INFO]使用sudo执行Get-VM命令成功:\n{result.stdout}")
                 # 处理返回的数据
                 self.populate_vm_table(result.stdout)
             else:
+                print(f"[ERROR]使用sudo执行Get-VM命令失败:\n{result.stderr}")
                 w = qfluentwidgets.MessageBox("发生了错误ヽ(*。>Д<)o゜",f"Sudo Get-VM命令执行失败,请检查:\n1. 您的Windows版本支持sudo功能\n2. Hyper-V功能已启用\n3. 您具有足够的权限\n错误详情:\n{result.stderr}",self.window())
                 w.yesButton.setText("重试")
                 w.cancelButton.setText("取消")
                 if w.exec():
-                    # 重试
                     self.get_vm_list()
                 else:
-                    # 取消操作
                     pass
+
         except Exception as e:
+                print(f"[WARNING]使用sudo获取虚拟机列表失败:\n{e}")
                 w = qfluentwidgets.MessageBox("发生了错误ヽ(*。>Д<)o゜",f"Sudo Get-VM命令执行失败，请检查:\n1. 您的Windows版本支持sudo功能\n2. Hyper-V功能已启用\n3. 您具有足够的权限\n错误详情:\n{e}",self.window())
                 w.yesButton.setText("重试")
                 w.cancelButton.setText("取消")
                 if w.exec():
-                    # 重试1
+                    # 重试
                     self.get_vm_list()
                 else:
                     # 取消操作
@@ -200,6 +201,7 @@ class select_interfance(QWidget, Ui_select_interfance):
             vm_name = self.TableWidget.item(row, 0).text()
             # 将虚拟机名字填入LineEdit
             self.LineEdit.setText(vm_name)
+            print(f"[INFO]已选择虚拟机: {vm_name}")
         else:
             # 没有选中项时清空LineEdit
             self.LineEdit.clear()
