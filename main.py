@@ -12,8 +12,9 @@ class PyHVHelper(MSFluentWindow):
         super().__init__()
         goinfo("程序正在初始化...")
         self.setWindowTitle("Hyper-V辅助工具箱")
-        self.setWindowFlags(Qt.MSWindowsFixedSizeDialogHint)
-        self.setWindowFlags(Qt.WindowMinimizeButtonHint | Qt.WindowCloseButtonHint)
+        self.setWindowFlags(Qt.WindowType.MSWindowsFixedSizeDialogHint)
+        self.setWindowFlags(Qt.WindowType.WindowMinimizeButtonHint)
+        self.setWindowFlags(Qt.WindowType.WindowCloseButtonHint)
         self.setWindowIcon(QIcon("res/PyHVHyper.png"))
         self.setFixedSize(920, 540)
         self.setMicaEffectEnabled(False)
@@ -33,10 +34,14 @@ class PyHVHelper(MSFluentWindow):
 
 if __name__ == "__main__":
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
-    # noinspection PyTypeChecker
-    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
-    # noinspection PyTypeChecker
-    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
+    # 修复Qt.AA_EnableHighDpiScaling属性访问错误
+    if hasattr(Qt, 'AA_EnableHighDpiScaling'):
+        aa_enable_high_dpi_scaling = getattr(Qt, 'AA_EnableHighDpiScaling')
+        QApplication.setAttribute(aa_enable_high_dpi_scaling)
+    # 修复Qt.AA_UseHighDpiPixmaps属性访问错误
+    if hasattr(Qt, 'AA_UseHighDpiPixmaps'):
+        aa_use_high_dpi_pixmaps = getattr(Qt, 'AA_UseHighDpiPixmaps')
+        QApplication.setAttribute(aa_use_high_dpi_pixmaps)
     app = QApplication(sys.argv)
     w = PyHVHelper()
     w.show()
